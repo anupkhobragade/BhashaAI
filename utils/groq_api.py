@@ -12,6 +12,10 @@ GROQ_API_KEY = os.getenv("GROQ_API_KEY") or st.secrets.get("GROQ_API_KEY", None)
 if not GROQ_API_KEY:
     raise ValueError("🚨 GROQ_API_KEY not found! Please set it in .env or Render secrets.")
 
+
+GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-4-scout-17b-16e-instruct")
+
+
 def query_groq(prompt, language="Hindi"):
     url = "https://api.groq.com/openai/v1/chat/completions"
     headers = {
@@ -19,7 +23,7 @@ def query_groq(prompt, language="Hindi"):
         "Content-Type": "application/json"
     }
     data = {
-        "model": "llama-3.3-70b-versatile",
+        "model": GROQ_MODEL,
         "messages": [
             {"role": "system", "content": f"You are a helpful assistant who explains content in {language}."},
             {"role": "user", "content": prompt}
@@ -28,7 +32,11 @@ def query_groq(prompt, language="Hindi"):
         "max_tokens": 1000
     }
 
-    response = requests.post(url, headers=headers, json=data)
+    try:
+        response = requests.post(url, headers=headers, json=data, timeout=60)
+    except requests.RequestException as exc:
+        st.error(f"Groq request failed: {exc}")
+        return None
 
     try:
         res_json = response.json()
