@@ -16,6 +16,6 @@ services:
     startCommand: "python keep_alive.py"
     envVars:
       - key: KEEP_ALIVE_URL
-        sync: false  # Set this to your live Render URL or custom domain
+        value: "https://bhashaai.streamlit.app/app"
       - key: KEEP_ALIVE_TIMEOUT
         value: "30"

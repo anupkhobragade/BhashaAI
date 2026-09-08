@@ -1,21 +1,23 @@
 import os
 import sys
+import time
 from datetime import datetime, timezone
 
 import requests
 
 
 DEFAULT_TIMEOUT_SECONDS = 30
-VALID_STATUSES = {200, 301, 302, 307, 308}
+DEFAULT_TARGET_URL = "https://bhashaai.streamlit.app/app"
+MAX_ATTEMPTS = 3
 
 
 def get_target_url() -> str:
-    target_url = os.getenv("KEEP_ALIVE_URL", "").strip()
+    target_url = (
+        os.getenv("KEEP_ALIVE_URL", "").strip()
+        or DEFAULT_TARGET_URL
+    )
     if not target_url:
-        raise ValueError(
-            "KEEP_ALIVE_URL is not set. Configure it in Render with your live app URL, "
-            "for example https://bhashaai.onrender.com/."
-        )
+        raise ValueError("No keep-alive target URL is configured.")
     return target_url
 
 
@@ -33,14 +35,26 @@ def main() -> int:
 
     try:
         target_url = get_target_url()
-        response = ping(target_url, timeout_seconds)
+        response = None
+        last_error = None
+        for attempt in range(1, MAX_ATTEMPTS + 1):
+            try:
+                response = ping(target_url, timeout_seconds)
+                break
+            except requests.RequestException as exc:
+                last_error = exc
+                if attempt < MAX_ATTEMPTS:
+                    time.sleep(5)
+
+        if response is None:
+            raise last_error or RuntimeError("No response received from keep-alive target.")
 
         print(
             f"[{timestamp}] keep-alive ping -> {target_url} "
             f"status={response.status_code} elapsed={response.elapsed.total_seconds():.2f}s"
         )
 
-        if response.status_code not in VALID_STATUSES:
+        if not 200 <= response.status_code < 400:
             print(f"Unexpected status code: {response.status_code}", file=sys.stderr)
             return 1
 

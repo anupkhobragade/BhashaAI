@@ -55,7 +55,7 @@ If you deploy BhashaAI on Render's free or spin-down-prone infrastructure, the w
 ### Setup
 
 1. Sync `render.yaml` in Render so the new `bhashaai-keepalive` cron job is created.
-2. In the Render dashboard, set `KEEP_ALIVE_URL` for the cron job to your live app URL, for example `https://bhashaai.onrender.com/`.
+2. In the Render dashboard, set `KEEP_ALIVE_URL` for the cron job to the live app URL, `https://bhashaai.streamlit.app/app`.
 3. Redeploy or trigger the cron job once manually to verify the ping succeeds.
 
 ### Important note
