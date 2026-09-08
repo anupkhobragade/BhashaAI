@@ -13,7 +13,8 @@ if not GROQ_API_KEY:
     raise ValueError("🚨 GROQ_API_KEY not found! Please set it in .env or Render secrets.")
 
 
-GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-4-scout-17b-16e-instruct")
+DEFAULT_GROQ_MODEL = "llama-3.1-8b-instant"
+GROQ_MODEL = os.getenv("GROQ_MODEL", DEFAULT_GROQ_MODEL).strip() or DEFAULT_GROQ_MODEL
 
 
 def query_groq(prompt, language="Hindi"):
@@ -32,22 +33,33 @@ def query_groq(prompt, language="Hindi"):
         "max_tokens": 1000
     }
 
-    try:
-        response = requests.post(url, headers=headers, json=data, timeout=60)
-    except requests.RequestException as exc:
-        st.error(f"Groq request failed: {exc}")
-        return None
+    models_to_try = [GROQ_MODEL]
+    if GROQ_MODEL != DEFAULT_GROQ_MODEL:
+        models_to_try.append(DEFAULT_GROQ_MODEL)
 
-    try:
-        res_json = response.json()
+    for model in models_to_try:
+        data["model"] = model
+        try:
+            response = requests.post(url, headers=headers, json=data, timeout=60)
+        except requests.RequestException as exc:
+            st.error(f"Groq request failed: {exc}")
+            return None
+
+        try:
+            res_json = response.json()
+        except ValueError:
+            st.error("❌ Failed to parse Groq API response.")
+            st.text(response.text)
+            return None
+
         if "choices" in res_json:
             return res_json["choices"][0]["message"]["content"]
-        elif "error" in res_json:
-            st.error(f"Groq API Error: {res_json['error'].get('message', 'Unknown error')}")
-        else:
-            st.error("Invalid response format from Groq API.")
-        return None
-    except Exception as e:
-        st.error("❌ Failed to parse Groq API response.")
-        st.text(response.text)
-        return None
+
+        error = res_json.get("error", {})
+        error_message = error.get("message", "Unknown error")
+        model_unavailable = "does not exist" in error_message or "do not have access" in error_message
+        if not model_unavailable or model == models_to_try[-1]:
+            st.error(f"Groq API Error: {error_message}")
+            return None
+
+    return None
