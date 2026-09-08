@@ -13,8 +13,40 @@ if not GROQ_API_KEY:
     raise ValueError("🚨 GROQ_API_KEY not found! Please set it in .env or Render secrets.")
 
 
-DEFAULT_GROQ_MODEL = "llama-3.1-8b-instant"
-GROQ_MODEL = os.getenv("GROQ_MODEL", DEFAULT_GROQ_MODEL).strip() or DEFAULT_GROQ_MODEL
+PREFERRED_GROQ_MODELS = (
+    "openai/gpt-oss-20b",
+    "openai/gpt-oss-120b",
+    "meta-llama/llama-4-scout-17b-16e-instruct",
+    "llama-3.3-70b-versatile",
+    "llama-3.1-8b-instant",
+)
+GROQ_MODEL = os.getenv("GROQ_MODEL", "").strip()
+
+
+def _get_available_model(headers):
+    """Choose a chat-capable model exposed to the current API key."""
+    response = requests.get(
+        "https://api.groq.com/openai/v1/models",
+        headers=headers,
+        timeout=30,
+    )
+    response.raise_for_status()
+    models = response.json().get("data", [])
+    available_ids = {model.get("id") for model in models}
+
+    if GROQ_MODEL in available_ids:
+        return GROQ_MODEL
+
+    for model in PREFERRED_GROQ_MODELS:
+        if model in available_ids:
+            return model
+
+    excluded_terms = ("whisper", "guard", "safety", "embedding")
+    for model_id in available_ids:
+        if model_id and not any(term in model_id.lower() for term in excluded_terms):
+            return model_id
+
+    raise RuntimeError("No chat-capable Groq model is available for this API key.")
 
 
 def query_groq(prompt, language="Hindi"):
@@ -33,33 +65,20 @@ def query_groq(prompt, language="Hindi"):
         "max_tokens": 1000
     }
 
-    models_to_try = [GROQ_MODEL]
-    if GROQ_MODEL != DEFAULT_GROQ_MODEL:
-        models_to_try.append(DEFAULT_GROQ_MODEL)
+    try:
+        data["model"] = _get_available_model(headers)
+        response = requests.post(url, headers=headers, json=data, timeout=60)
+        res_json = response.json()
+    except requests.RequestException as exc:
+        st.error(f"Groq request failed: {exc}")
+        return None
+    except (ValueError, RuntimeError) as exc:
+        st.error(f"Groq model discovery failed: {exc}")
+        return None
 
-    for model in models_to_try:
-        data["model"] = model
-        try:
-            response = requests.post(url, headers=headers, json=data, timeout=60)
-        except requests.RequestException as exc:
-            st.error(f"Groq request failed: {exc}")
-            return None
+    if "choices" in res_json:
+        return res_json["choices"][0]["message"]["content"]
 
-        try:
-            res_json = response.json()
-        except ValueError:
-            st.error("❌ Failed to parse Groq API response.")
-            st.text(response.text)
-            return None
-
-        if "choices" in res_json:
-            return res_json["choices"][0]["message"]["content"]
-
-        error = res_json.get("error", {})
-        error_message = error.get("message", "Unknown error")
-        model_unavailable = "does not exist" in error_message or "do not have access" in error_message
-        if not model_unavailable or model == models_to_try[-1]:
-            st.error(f"Groq API Error: {error_message}")
-            return None
-
+    error = res_json.get("error", {})
+    st.error(f"Groq API Error: {error.get('message', 'Unknown error')}")
     return None
