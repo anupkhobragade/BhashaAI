@@ -9,7 +9,11 @@ import requests
 DEFAULT_TIMEOUT_SECONDS = 30
 DEFAULT_TARGET_URL = "https://bhashaai.streamlit.app/app"
 MAX_ATTEMPTS = 3
-
+SLEEP_PAGE_MARKERS = (
+    "this app has gone to sleep due to inactivity",
+    "would you like to wake it back up",
+)
+    
 
 def get_target_url() -> str:
     target_url = (
@@ -26,7 +30,17 @@ def ping(url: str, timeout_seconds: int) -> requests.Response:
         "User-Agent": "BhashaAI-KeepAlive/1.0",
         "Cache-Control": "no-cache",
     }
-    return requests.get(url, headers=headers, timeout=timeout_seconds)
+    return requests.get(
+        url,
+        headers=headers,
+        params={"keep_alive": int(time.time())},
+        timeout=timeout_seconds,
+    )
+
+
+def is_sleep_page(response: requests.Response) -> bool:
+    body = response.text.lower()
+    return any(marker in body for marker in SLEEP_PAGE_MARKERS)
 
 
 def main() -> int:
@@ -56,6 +70,14 @@ def main() -> int:
 
         if not 200 <= response.status_code < 400:
             print(f"Unexpected status code: {response.status_code}", file=sys.stderr)
+            return 1
+
+        if is_sleep_page(response):
+            print(
+                "The target returned Streamlit's sleep page. "
+                "The host requires a manual wake-up or an always-on plan.",
+                file=sys.stderr,
+            )
             return 1
 
         return 0

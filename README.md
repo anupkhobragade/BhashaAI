@@ -26,14 +26,14 @@
 
 ## ⚙️ Keep-Alive on GitHub Actions
 
-If you keep BhashaAI deployed on Streamlit Community Cloud, this repo now includes a GitHub Actions workflow that sends a request to the live app every 5 minutes to reduce the chance of the app going to sleep.
+If you keep BhashaAI deployed on Streamlit Community Cloud, this repo includes a GitHub Actions workflow that sends a request to the live app every 5 minutes to reduce the chance of the app going to sleep.
 
 ### Workflow details
 
 - Workflow file: `.github/workflows/keep-streamlit-awake.yml`
 - Target URL: `https://bhashaai.streamlit.app/app`
 - Trigger: every 5 minutes, plus manual `workflow_dispatch`
-- Request behavior: sends a browser-like GET request to the Streamlit app URL and fails the workflow if GitHub cannot reach the app successfully
+- Request behavior: sends a cache-busting browser-like GET request and fails the workflow if GitHub cannot reach the app or receives Streamlit's sleep page
 
 ### Setup
 
@@ -44,13 +44,13 @@ If you keep BhashaAI deployed on Streamlit Community Cloud, this repo now includ
 
 ### Important notes
 
-- This is a practical keep-alive approach for the current `bhashaai.streamlit.app` deployment, but it is not a hard uptime guarantee if the hosting platform restarts or changes its hibernation behavior.
+- Streamlit Community Cloud can still hibernate an app despite periodic requests. The workflow is a best-effort monitor, not a hard uptime guarantee, and it cannot click Streamlit's wake-up button.
 - GitHub may disable scheduled workflows in repositories that stay inactive for long periods, so check the Actions tab if the pings ever stop.
 - If the workflow starts failing with HTTP 403 or similar access errors, GitHub-hosted runners may be blocked from reaching the app; in that case, switch to a dedicated uptime service or a self-hosted runner.
 
 ## ⚙️ Keep-Alive on Render
 
-If you deploy BhashaAI on Render's free or spin-down-prone infrastructure, the web service can go idle after a period of inactivity. This repo now includes a Render cron job that pings the live app every 5 minutes to reduce cold starts.
+If you deploy BhashaAI on Render's free or spin-down-prone infrastructure, the web service can go idle after a period of inactivity. This repo includes a Render cron job that pings the configured live app every 5 minutes to reduce cold starts.
 
 ### Setup
 
@@ -60,7 +60,7 @@ If you deploy BhashaAI on Render's free or spin-down-prone infrastructure, the w
 
 ### Important note
 
-This approach helps keep the app warm only if your hosting plan allows periodic external requests to wake and maintain the service. If your hosting tier enforces hard sleeping limits, upgrading the instance plan is the only guaranteed always-on option.
+This approach helps keep the app warm only if your hosting plan allows periodic external requests to wake and maintain the service. If you need the app active every time, use an always-on hosting plan and point `KEEP_ALIVE_URL` at that deployment; no client-side JavaScript, service worker, cron job, or free-tier monitor can guarantee that behavior.
 
 ## 🧑‍🤝‍🧑 Who It's For
 
