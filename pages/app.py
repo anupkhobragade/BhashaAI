@@ -13,7 +13,6 @@ import pdfplumber
 from gtts import gTTS
 from textwrap import wrap
 import easyocr
-import cv2
 import numpy as np
 from PIL import Image
 import tempfile

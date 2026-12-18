@@ -19,13 +19,13 @@ def query_groq(prompt, language="Hindi"):
         "Content-Type": "application/json"
     }
     data = {
-        "model": "llama-3.3-70b-versatile",
+        "model": "openai/gpt-oss-120b",
         "messages": [
             {"role": "system", "content": f"You are a helpful assistant who explains content in {language}."},
             {"role": "user", "content": prompt}
         ],
         "temperature": 0.7,
-        "max_tokens": 1000
+        "max_completion_tokens": 1000
     }
 
     response = requests.post(url, headers=headers, json=data)
