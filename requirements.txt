@@ -7,6 +7,6 @@ gTTS
 fpdf
 reportlab
 easyocr
-opencv-python-headless
+opencv-python
 pdf2image
 PyMuPDF

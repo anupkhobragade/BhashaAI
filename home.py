@@ -13,12 +13,12 @@ st.sidebar.markdown("""
 ), unsafe_allow_html=True)
 
 # Page config
-st.set_page_config(page_title="BhashaAI – भारत का अपना ChatGPT", layout="centered")
+st.set_page_config(page_title="BhashaAI - भारत का अपना AI Language Assistant 🇮🇳", layout="centered")
 
 # Title & Tagline with reduced spacing
 st.markdown("""
 <div style='text-align: center; margin-top: -10px; margin-bottom: 5px;'>
-    <h2 style='color: #FF671F; margin: 0;'>📘 BhashaAI – भारत का अपना ChatGPT</h2>
+    <h3 style='color: #FF671F; margin: 0;'>📘 BhashaAI – भारत का अपना AI Language Assistant</h3>
     <p style='font-size: 16px; color: #046A38; font-weight: bold; margin: 4px 0;'>
         🧠 Explain English, Legal, or Govt complex Docs in your regional Indian Language
     </p>
@@ -105,8 +105,9 @@ footer_html = """
 <div class="footer">
     📬 Contact: <a href='mailto:anupkhobragade@gmail.com'>anupkhobragade@gmail.com</a> |
     <a href="https://twitter.com/anupkhobragade" target="_blank">Twitter</a> |
-    <a href="https://www.linkedin.com/in/anup-khobragade" target="_blank">LinkedIn</a><br>
-    Proudly developed in Pune, India 🇮🇳  |  © 2026 BhashaAI. All rights reserved.
+    <a href="https://www.linkedin.com/in/anup-khobragade" target="_blank">LinkedIn</a> |
+    <a href="https://anupkhobragade.com/" target="_blank">Portfolio</a><br>
+    Proudly developed in Pune, India 🇮🇳  |  © 2027 BhashaAI. All rights reserved.
 </div>
 """
 st.markdown(footer_html, unsafe_allow_html=True)

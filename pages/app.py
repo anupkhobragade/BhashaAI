@@ -12,6 +12,8 @@ import requests
 import pdfplumber
 from gtts import gTTS
 from textwrap import wrap
+import easyocr
+import cv2
 import numpy as np
 from PIL import Image
 import tempfile
@@ -64,7 +66,6 @@ def get_font_for_language(language):
 def get_ocr_reader():
     """Initialize and cache OCR reader"""
     try:
-        import easyocr
         # Support only English and Hindi for maximum compatibility
         reader = easyocr.Reader(['en', 'hi'], gpu=False)
         return reader
@@ -326,9 +327,9 @@ st.markdown("""
 
 # App Header
 st.markdown("""
-<div style='text-align: center; margin-top: -50px; margin-bottom: -20px;'>
+<div style='text-align: center; margin-top: -65px; margin-bottom: -20px;'>
     <h2 style='color: #FF671F; margin: 0; padding: 0;'>Bhasha AI</h2>
-    <p style='color: #046A38; font-weight: bold; font-size: 20px; margin: 5px 0;'>भारत का अपना ChatGPT</p>
+    <p style='color: #046A38; font-weight: bold; font-size: 20px; margin: 5px 0;'>भारत का अपना AI Language Assistant 🇮🇳</p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -494,21 +495,44 @@ if (/iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream) {
 
 st.markdown("""
 <div style='text-align: center; margin-bottom: 20px;'>
-    <p style='margin: 5px 0; font-size: 16px;'>Simplify forms, legal docs, and English content in <strong>your preferred Indian language</strong>.</p>
+    <p style='margin: 5px 0; font-size: 16px;'>Breaking language barriers. Making information accessible to everyone.<br>Translate, simplify, and understand complex English documents in <strong>your preferred Indian language</strong>.</p>
 </div>
 """, unsafe_allow_html=True)
 
 # Language options
-language = st.selectbox("🗣️ Select Output Language", [
-    "Hindi", "Marathi", "Bengali", "Telugu", "Tamil",
-    "Urdu", "Gujarati", "Malayalam", "Kannada", "Odia"
-])
+language_label_col, language_select_col = st.columns([1, 3])
+with language_label_col:
+    st.markdown(
+        "<div style='height: 42px; display: flex; align-items: center;'>"
+        "🗣️ Select Output Language</div>",
+        unsafe_allow_html=True,
+    )
+with language_select_col:
+    language = st.selectbox(
+        "Select Output Language",
+        [
+            "Hindi", "Marathi", "Bengali", "Telugu", "Tamil",
+            "Urdu", "Gujarati", "Malayalam", "Kannada", "Odia"
+        ],
+        label_visibility="collapsed",
+    )
 
-input_method = st.radio("📥 Choose Input Method", ["Upload PDF or Image", "Paste Text"])
+input_method_labels = {
+    "Upload PDF or Image": "1. 📄 **Upload PDF or Image**",
+    "Paste Text": "2. 💬 **Ask BhashaAI (Plain Text)**",
+}
+input_method = st.radio(
+    "📥 Choose Input Method",
+    options=list(input_method_labels),
+    format_func=input_method_labels.__getitem__,
+    horizontal=True,
+)
 text = ""
 
 # Initialize OCR reader
 ocr_reader = None
+if input_method == "Upload PDF or Image":
+    ocr_reader = get_ocr_reader()
 
 # Handle input
 if input_method == "Upload PDF or Image":
@@ -522,7 +546,6 @@ if input_method == "Upload PDF or Image":
             
             # Check if PDF is image-based or text-based
             if is_pdf_image_based(pdf_bytes):
-                ocr_reader = get_ocr_reader()
                 text = extract_text_from_image_pdf(pdf_bytes, ocr_reader)
             else:
                 try:
@@ -532,13 +555,11 @@ if input_method == "Upload PDF or Image":
                             if page_text:
                                 text += page_text
                 except Exception as e:
-                    ocr_reader = get_ocr_reader()
                     text = extract_text_from_image_pdf(pdf_bytes, ocr_reader)
         
         else:
             # Handle image file
             try:
-                ocr_reader = get_ocr_reader()
                 # Display a small thumbnail of the uploaded image
                 image = Image.open(uploaded_file)
                 
@@ -571,7 +592,8 @@ if input_method == "Upload PDF or Image":
                 st.error("⚠️ Error processing image.")
                 st.exception(e)
 else:
-    text = st.text_area("Paste your content here", height=200)
+    text = st.text_area("Paste your English text below and let BhashaAI simplify and explain it "
+        "in your preferred Indian language.", height=200)
 
 # Language instructions
 language_prompts = {
@@ -1071,10 +1093,6 @@ elif input_method == "Paste Text":
             # No text entered - show error message
             st.error("⚠️ कृपया पहले टेक्स्ट बॉक्स में कुछ लिखें या पेस्ट करें।")
     
-    # Show helper text when no text is entered
-    if not text.strip():
-        st.info("✏️ कृपया ऊपर के बॉक्स में अपना टेक्स्ट लिखें या पेस्ट करें, फिर 'Explain' बटन दबाएं।")
-
 # Keep-Alive Status Indicator
 st.markdown("""
 <div style='position: fixed; bottom: 80px; right: 10px; z-index: 999; opacity: 0.7;'>
@@ -1137,8 +1155,9 @@ footer_html = """
 <div class="footer">
     📬 Contact: <a href='mailto:anupkhobragade@gmail.com'>anupkhobragade@gmail.com</a> |
     <a href="https://twitter.com/anupkhobragade" target="_blank">Twitter</a> |
-    <a href="https://www.linkedin.com/in/anup-khobragade" target="_blank">LinkedIn</a><br>
-    Proudly developed in Pune, India 🇮🇳  |  © 2026 BhashaAI. All rights reserved.
+    <a href="https://www.linkedin.com/in/anup-khobragade" target="_blank">LinkedIn</a> |
+    <a href="https://anupkhobragade.com/" target="_blank">Portfolio</a><br>
+    Proudly developed in Pune, India 🇮🇳  |  © 2027 BhashaAI. All rights reserved.
 </div>
 """
 st.markdown(footer_html, unsafe_allow_html=True)
