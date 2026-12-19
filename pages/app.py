@@ -1149,14 +1149,23 @@ footer_html = """
 .footer a:hover {
     text-decoration: underline;
 }
+
+.footer-attribution {
+    margin-top: 2px;
+    text-align: right;
+}
 </style>
 
 <div class="footer">
-    📬 Contact: <a href='mailto:anupkhobragade@gmail.com'>anupkhobragade@gmail.com</a> |
+    <a href='mailto:anupkhobragade@gmail.com'>📬 Contact</a> |
+    <a href="https://anupkhobragade.com/" target="_blank">Portfolio</a><br>
     <a href="https://twitter.com/anupkhobragade" target="_blank">Twitter</a> |
     <a href="https://www.linkedin.com/in/anup-khobragade" target="_blank">LinkedIn</a> |
-    <a href="https://anupkhobragade.com/" target="_blank">Portfolio</a><br>
-    Proudly developed in Pune, India 🇮🇳  |  © 2027 BhashaAI. All rights reserved.
+    <a href="https://softwaretesting-guideline.blogspot.com/" target="_blank">Blog</a> |
+    <a href="https://github.com/anupkhobragade" target="_blank">GitHub</a><br>
+    <div class="footer-attribution">
+        Proudly developed in Pune, India | © 2027 BhashaAI. All rights reserved.
+    </div>
 </div>
 """
 st.markdown(footer_html, unsafe_allow_html=True)
