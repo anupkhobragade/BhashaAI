@@ -517,8 +517,8 @@ with language_select_col:
     )
 
 input_method_labels = {
-    "Upload PDF or Image": "1. 📄 **Upload PDF or Image**",
-    "Paste Text": "2. 💬 **Ask BhashaAI (Plain Text)**",
+    "Upload PDF or Image": " 📄 **Upload PDF or Image**",
+    "Paste Text": " 💬 **Ask Bhasha AI (Plain Text)**",
 }
 input_method = st.radio(
     "📥 Choose Input Method",

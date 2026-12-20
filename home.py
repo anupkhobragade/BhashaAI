@@ -13,7 +13,7 @@ st.sidebar.markdown("""
 ), unsafe_allow_html=True)
 
 # Page config
-st.set_page_config(page_title="BhashaAI - भारत का अपना AI Language Assistant 🇮🇳", layout="centered")
+st.set_page_config(page_title="Bhasha AI - भारत का अपना AI Language Assistant 🇮🇳", layout="centered")
 
 # Title & Tagline with reduced spacing
 st.markdown("""
@@ -27,7 +27,7 @@ st.markdown("""
 
 # About Section
 st.markdown("""
-#### ℹ️ About BhashaAI  
+#### ℹ️ About Bhasha AI  
 **BhashaAI** is your local Indian language AI assistant. It explains English content, government/legal documents, and **extracts text from images and PDFs** in **Hindi, Marathi, Bengali, Tamil, Telugu, Kannada, and more**, so that every citizen can understand them with ease.
 """)
 
